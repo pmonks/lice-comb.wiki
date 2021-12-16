@@ -1,0 +1,22 @@
+**Q.** How comprehensive and reliable is the license detection logic?  
+**A.** While it makes a pretty good effort to find license information, this logic is no substitute for a forensic software license compliance service (such as [WhiteSource](https://www.whitesourcesoftware.com/), [fossa](https://fossa.com/), [SourceAuditor](https://sourceauditor.com/compliance/index.php/legal-and-compliance-professionals/), [nexB/scancode](https://github.com/nexB/scancode-toolkit) etc.).  It is, however, substantially cheaper than some of those services i.e. free.
+
+**Q.** Ok, but how does it actually work _technically_?  
+**A.** The highest level API ([`lice-comb.deps/deps-licenses`](https://pmonks.github.io/lice-comb/lice-comb.deps.html#var-deps-licenses)) takes as input a tools.deps "lib map" (as returned by various functions in the [`tools.deps.alpha` API](https://clojure.github.io/tools.deps.alpha/clojure.tools.deps.alpha-api.html)), and for each dependency contained therein scans that dependency for licenses.  For `:mvn` type deps, that involves looking for the `pom.xml` file for that dependency and reading it (and, optionally, its parent poms) and pulling out the data in any `<licenses>` blocks that are found.  For `:deps:` (git coord) type deps, that involves scanning the cloned git repository on disk, looking for probable license files, and then identifying which license(s) (if any) are in each one.
+
+In both cases, detected licenses are canonicalised against the [SPDX license list](https://spdx.org/licenses/), and (with two exceptions) the results are SPDX license identifiers.
+
+**Q.** How is pom.xml license information canonicalised?  
+**A.** For each `<license>` block in the pom.xml (or its parent poms), the `<url>` is looked up in the SPDX license list and if there's a match, that match is used.  If there's no match it used the `<name>` to perform a fuzzy match against the license names in the SPDX license list, and again if there's a match, that match is used.
+
+**Q.** How are freeform license text files (LICENSES, COPYING, etc.) canonicalised?  
+**A.** the code pulls out the first two non-blank lines of content in the file, attempts to match it against the official license names in the SPDX license list, and if there's no match, uses a set of common [aliases](https://github.com/pmonks/lice-comb/blob/main/resources/spdx/aliases.edn) to try to determine the license.
+
+**Q.** Why not use [SPDX's matching guidelines](https://spdx.dev/license-list/matching-guidelines/) for these files? That seems like a more robust approach.  
+**A.** [That is absolutely being considered](https://github.com/pmonks/lice-comb/issues/3).  I'd love to hear your comments / thoughts / suggestions, especially on how to implement this efficiently; the SPDX approach requires matching every probable license text against _every_ license template.
+
+**Q.** What if an artifact includes licenses from other software it depends upon / incorporates? Won't that be mis-reported as a license for the dependency that artifact is part of itself?  
+**A.** If those licenses are placed in [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L47-L56), then yes they will.  Sadly the vast majority of JVM-ecosystem libraries (including Clojure libraries) don't yet use things like SPDX to express those kinds of more complex / nuanced licensing situations, so there's no automated way for a tool (any tool) to detect whether any given license fragment found in an artifact refers to that artifact or something upstream.  All I can suggest is that you treat dependencies that have multiple detected licenses as something that will need further manual investigation.
+
+**Q.** But I'm using an upstream dependency that requires me to include their license in my derivative work; how should I handle this?  
+**A.** For starters make it easy for someone to manually figure out that that's what's going on; you might have some explanatory text in your README, or place the upstream dependency's license text in some kind of "namespaced" folder structure, or wotnot.  You might also consider putting those license texts in a file that `lice-comb` doesn't scan for license fragments (`NOTICES` is a good choice, for example).
