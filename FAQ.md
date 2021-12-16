@@ -1,7 +1,7 @@
 **Q.** How comprehensive and reliable is the license detection logic?  
 **A.** While it makes a pretty good effort to find license information, this logic is no substitute for a forensic software license compliance service (such as [WhiteSource](https://www.whitesourcesoftware.com/), [fossa](https://fossa.com/), [SourceAuditor](https://sourceauditor.com/compliance/index.php/legal-and-compliance-professionals/), [nexB/scancode](https://github.com/nexB/scancode-toolkit) etc.).  It is, however, substantially cheaper than some of those services (i.e. free), and substantially better supported through [existing Clojure tooling](https://github.com/pmonks/tools-licenses).
 
-**Q.** Ok, but how does it actually work _technically_?  
+**Q.** How does it work?  
 **A.** The highest level API ([`lice-comb.deps/deps-licenses`](https://pmonks.github.io/lice-comb/lice-comb.deps.html#var-deps-licenses)) takes as input a tools.deps "lib map" (as returned by various functions in the [`tools.deps.alpha` API](https://clojure.github.io/tools.deps.alpha/clojure.tools.deps.alpha-api.html)), and for each dependency contained therein scans that dependency for licenses.  For `:mvn` type dependencies, that involves looking for the `pom.xml` file for that dependency and reading it (and, optionally, its parent poms) and pulling out the data in any `<licenses>` blocks that are found.  For `:deps` (git coord) type deps, that involves scanning the cloned git repository on disk, looking for probable license files, and then identifying which license(s) (if any) are in each one.
 
 In both cases, detected licenses are canonicalised against the [SPDX license list](https://spdx.org/licenses/), and (with two exceptions) the results are SPDX license identifiers.
