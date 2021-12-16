@@ -22,7 +22,7 @@ In both cases, detected licenses are canonicalised against the [SPDX license lis
 **A.** For starters make it easy for someone to manually figure out that that's what's going on; you might have some explanatory text in your README, or place the upstream dependency's license text in some kind of "namespaced" folder structure, or wotnot.  You might also consider putting those license texts in a file that `lice-comb` doesn't scan for license fragments (`NOTICES` is a good choice, for example).
 
 **Q.** `lice-comb` is not detecting a license for something that it should (a license name, text, or a `tools.deps` dependency that I suspect has a license). What should I do?  
-**A.** **Please raise an issue [here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
+**A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
 That message appears when there is no identifiable license information in the dependency's artifacts AND the dependency has no fallback information either.  By raising a bug including the list of deps(s) that the tool emitted, you give me the opportunity to manually determine the licenses for those dep(s) and update the fallback list accordingly.
 
 **Q.** How does this differ from the license detection logic in recent versions of `tools.deps`?  
