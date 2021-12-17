@@ -4,7 +4,7 @@
 **Q.** How does it work?  
 **A.** The highest level API ([`lice-comb.deps/deps-licenses`](https://pmonks.github.io/lice-comb/lice-comb.deps.html#var-deps-licenses)) takes as input a tools.deps "lib map" (as returned by various functions in the [`tools.deps.alpha` API](https://clojure.github.io/tools.deps.alpha/clojure.tools.deps.alpha-api.html)), and for each dependency contained therein scans that dependency for licenses.  For `:mvn` type dependencies, that involves looking for the `pom.xml` file for that dependency and reading it (and, optionally, its parent poms) and pulling out the data in any `<licenses>` blocks that are found.  For `:deps` (git coord) type deps, that involves scanning the cloned git repository on disk, looking for probable license files, and then identifying which license(s) (if any) are in each one.
 
-In both cases, detected licenses are canonicalised against the [SPDX license list](https://spdx.org/licenses/), and (with two exceptions) the results are SPDX license identifiers.
+In both cases, detected licenses are canonicalised against the [SPDX license list](https://spdx.org/licenses/), and (with a few exceptions) the results are SPDX license identifiers.
 
 **Q.** How is pom.xml license information canonicalised?  
 **A.** For each `<license>` block in the pom.xml (or its parent poms), the `<url>` is looked up in the SPDX license list and if there's a match, that match is used.  If there's no match the `<name>` is used to perform a match against the license names in the SPDX license list, and again if there's a match, that match is used.  Note that both of these matching steps do some simplification to avoid mismatches due to typos, whitespace, etc.
