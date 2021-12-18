@@ -34,6 +34,9 @@ That message appears when there is no identifiable license information in the de
 
 ## Contributor FAQs
 
+**Q.** Do you accept contributions?  
+**A.** Absolutely - I'm a strong believer in the true value of open source being two-way _collaboration_, not just a shallow one-way _publishing_ mechanism (IMO the latter is better described as "free software", not "open source").  That said, open source collaboration isn't some kind of anarchistic "wild west"; contributions are expected to meet the [contributing guidelines](https://github.com/pmonks/lice-comb/blob/main/.github/CONTRIBUTING.md).
+
 **Q.** How do I build and/or test `lice-comb`?  
 **A.** `lice-comb` uses `tools.build`. You can get a list of available tasks by running:
 
