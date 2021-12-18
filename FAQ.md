@@ -1,3 +1,5 @@
+## Usage FAQs
+
 **Q.** How comprehensive and reliable is the license detection logic?  
 **A.** While it makes a pretty good effort to find license information, this logic is no substitute for a forensic software license compliance service (such as [WhiteSource](https://www.whitesourcesoftware.com/), [fossa](https://fossa.com/), [SourceAuditor](https://sourceauditor.com/compliance/index.php/legal-and-compliance-professionals/), [nexB/scancode](https://github.com/nexB/scancode-toolkit) etc.).  It is, however, substantially cheaper than some of those services (i.e. free), and substantially better supported through [existing Clojure tooling](https://github.com/pmonks/tools-licenses).
 
@@ -29,3 +31,13 @@ That message appears when there is no identifiable license information in the de
 
 **Q.** How does this differ from the license detection logic in recent versions of `tools.deps`?  
 **A.** The license detection logic in `tools.deps` only considers the `<licenses>` block in the deployed pom file for each dependency, which means that it won't detect any licenses in dependencies that don't include that metadata in their pom (even though they may, for example, include a `LICENSE` file inside their deployed JAR), nor can it detect licenses in git coordinate style dependencies at all.  It also has a smaller set of [SPDX license id canonicalisation patterns](https://github.com/clojure/tools.deps.alpha/blob/f7f86ea757585ab5b28ccef7c4d77b0201a60522/src/main/clojure/clojure/tools/cli/api.clj#L148-L176).  This matters because some Maven repositories (notably [Clojars](https:/clojars.org/)) don't mandate `<licenses>` metadata in the poms of artifacts they host.
+
+## Contributor FAQs
+
+**Q.** How do I build and/or test `lice-comb`?  
+**A.** `lice-comb` uses `tools.build`. You can get a list of available tasks by running:
+
+* `clojure -A:deps -T:build help/doc`
+
+**Q.** When running the tests, I get warnings logged with the message `Unable to find a license for 'BSD'`. Is this a bug?  
+**A.** No. The license string "BSD" is ambiguous (there are several legally distinct forms of the BSD license), so `lice-comb` deliberately doesn't attempt to guess which one is meant when presented with that value.  For those tests where a dependency was provided that uses this ambiguous license name (e.g. `org.ow2.asm/asm`), a manually verified [fallback](https://github.com/pmonks/lice-comb/blob/data/deps/fallbacks.edn) is used to disambiguate.
