@@ -43,10 +43,10 @@ That message appears when there is no identifiable license information in the de
 * `clojure -A:deps -T:build help/doc`
 
 Of particular interest are:
-* `test` - run the unit tests
-* `lint` - run the linters (clj-kondo and eastwood)
-* `ci` - run the full CI suite (check for outdated dependencies, run the unit tests, run the linters)
-* `install` - build the JAR and install it locally (e.g. so you can test it with downstream code)
+* `clojure -T:build test` - run the unit tests
+* `clojure -T:build lint` - run the linters (clj-kondo and eastwood)
+* `clojure -T:build ci` - run the full CI suite (check for outdated dependencies, run the unit tests, run the linters)
+* `clojure -T:build install` - build the JAR and install it locally (e.g. so you can test it with downstream code)
 
 **Q.** When running the tests, I get warnings logged with the message `Unable to find a license for 'BSD'`. Is this a bug?  
 **A.** No. The license string "BSD" is ambiguous (there are several legally distinct forms of the BSD license), so `lice-comb` deliberately doesn't attempt to guess which one is meant when presented with that value.  For those tests where a dependency was provided that uses this ambiguous license name (e.g. `org.ow2.asm/asm`), a manually verified [fallback](https://github.com/pmonks/lice-comb/blob/data/deps/fallbacks.edn) is used to disambiguate.
