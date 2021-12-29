@@ -8,7 +8,7 @@
 
 For `:mvn` type dependencies, this involves:
 1. reading the pom file for that dependency (and, optionally, its parent pom(s)), and pulling out the data in any `<licenses>` elements that are found
-2. if the pom and its parent pom(s) don't contain any `<licenses>`, the dependency's JAR file(s) are scanned for probable license files, and the license(s) (if any) in each one are identified.
+2. if the pom and any parent pom(s) don't contain any `<licenses>`, the dependency's JAR file(s) are scanned for probable license files, and the license(s) (if any) in each one are identified.
 
 For `:deps` (git coord) type deps, this involves scanning the cloned git repository on disk, looking for probable license files, and then identifying which license(s) (if any) are in each one.
 
