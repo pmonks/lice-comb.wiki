@@ -25,7 +25,7 @@ In both cases, detected licenses are canonicalised against the [SPDX license lis
 **Q.** Why not use [SPDX's matching guidelines](https://spdx.dev/license-list/matching-guidelines/) for these files? That seems like a more robust approach.  
 **A.** [That is absolutely being considered](https://github.com/pmonks/lice-comb/issues/3).  I'd love to hear your comments / thoughts / suggestions, especially on how to implement this efficiently; the SPDX approach requires matching every probable license text against _every_ license template (since some license texts actually include multiple licenses - something `lice-comb` is currently unable to detect).
 
-**Q.** Are files containing [SPDX documents](https://spdx.dev/resources/use/#documents) read by `lice-comb`?
+**Q.** Are files containing [SPDX documents](https://spdx.dev/resources/use/#documents) read by `lice-comb`?  
 **A.** [Not yet](https://github.com/pmonks/lice-comb/issues/4).  While I consider this "low-hanging fruit" to implement, the sad reality is that the use of such documents is not widespread in the JVM ecosystem.
 
 **Q.** What if an artifact includes licenses from other software it depends upon / incorporates? Won't that be mis-reported as a license for the dependency that artifact is part of itself?  
