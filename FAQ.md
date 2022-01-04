@@ -36,7 +36,7 @@ In both cases, detected licenses are canonicalised against the [SPDX license lis
 
 **Q.** `lice-comb` is not detecting a license for something that it should (a license name, text, or a `tools.deps` dependency that I suspect has a license). What should I do?  
 **A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
-That message appears when there is no identifiable license information in the dependency's artifacts AND the dependency has no fallback information either.  By raising a bug including the list of deps(s) that the tool emitted, you give me the opportunity to manually determine the licenses for those dep(s) and update the fallback list accordingly.
+This happens when there is no identifiable license information in the dependency's artifacts AND the dependency has no fallback information either.  By raising a bug including the input(s) that produced the incorrect output, you give me the opportunity to manually determine the licenses for those dep(s) and update the [fallback list](https://github.com/pmonks/lice-comb/blob/data/deps/fallbacks.edn) accordingly.
 
 **Q.** How does this differ from the license detection logic in recent versions of `tools.deps`?  
 **A.** The license detection logic in `tools.deps` only considers the `<licenses>` block in the deployed pom file for each dependency, which means that it won't detect any licenses in dependencies that don't include that metadata in their pom (even though they may, for example, include a `LICENSE` file inside their deployed JAR), nor can it detect licenses in git coordinate style dependencies at all.  This matters because some Maven repositories (notably [Clojars](https:/clojars.org/)) don't mandate `<licenses>` metadata in the poms of artifacts they host.  It also has a smaller set of [SPDX license id canonicalisation patterns](https://github.com/clojure/tools.deps.alpha/blob/f7f86ea757585ab5b28ccef7c4d77b0201a60522/src/main/clojure/clojure/tools/cli/api.clj#L148-L176).
@@ -44,7 +44,7 @@ That message appears when there is no identifiable license information in the de
 ## Contributor FAQs
 
 **Q.** Do you accept contributions?  
-**A.** Absolutely - I'm a strong believer in the true value of open source being two-way _collaboration_, not just a shallow one-way _publishing_ mechanism (IMO the latter is better described as "free software", not "open source").  That said, open source collaboration isn't some kind of anarchistic "wild west"; contributions are expected to meet the [contributing guidelines](https://github.com/pmonks/lice-comb/blob/main/.github/CONTRIBUTING.md).
+**A.** Absolutely - I'm a strong believer in the true value of open source being two-way _collaboration_, not just a shallow one-way _publishing_ mechanism (IMO the latter is better described as "free software", not "open source").  That said, open source collaboration isn't some kind of anarchistic "wild west"; contributions are expected to meet the [contributing guidelines](https://github.com/pmonks/lice-comb/blob/main/.github/CONTRIBUTING.md) and I reserve the right to reject any contribution (in which case I will endeavour to provide a rationale for the rejection).
 
 **Q.** How do I build and/or test `lice-comb`?  
 **A.** `lice-comb` uses `tools.build`. You can get a list of available tasks by running:
