@@ -6,11 +6,11 @@
 **Q.** How does it work?  
 **A.** The highest level API ([`lice-comb.deps/deps-licenses`](https://pmonks.github.io/lice-comb/lice-comb.deps.html#var-deps-licenses)) takes as input a tools.deps "lib map" (as returned by various functions in the [`tools.deps.alpha` API](https://clojure.github.io/tools.deps.alpha/clojure.tools.deps.alpha-api.html)), and for each dependency contained therein scans that dependency for licenses.
 
-For `:mvn` type dependencies, this involves:
+For Maven (`:mvn`) dependencies, this involves:
 1. reading the pom file for that dependency (and, optionally, its parent pom(s)), and pulling out the data in any `<licenses>` elements that are found
 2. if the pom and any parent pom(s) don't contain any `<licenses>`, the dependency's JAR file(s) are scanned for [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L30-L37), and the license(s) (if any) in each one are identified.
 
-For `:deps` (git coord) type deps, this involves scanning the cloned git repository on disk, looking for [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L30-L37), and then identifying which license(s) (if any) are in each one.
+For Git (`:deps`) dependencies, this involves scanning the cloned git repository on disk, looking for [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L30-L37), and then identifying which license(s) (if any) are in each one.
 
 In both cases, detected licenses are canonicalised against the [SPDX license list](https://spdx.org/licenses/), and (with a few exceptions) the results are SPDX license identifiers.  At the time of writing, the exceptions are:
 * `NON-SPDX-Public-Domain` - [SPDX legal counsel have determined that public domain declarations are not legalistically a licensing mechanism](https://wiki.spdx.org/view/Legal_Team/Decisions/Dealing_with_Public_Domain_within_SPDX_Files), and have declined to assign an identifier for it. Because many works released into the public domain contain no other identifiable licensing information, I've elected to use this fake identifier to clearly signal such works, since (for example) the [Apache Software Foundation has a slightly different take on whether public domain works can be legally used in downstream Apache-licensed works or not](https://www.apache.org/legal/resolved.html#handling-public-domain-licensed-works).
@@ -39,7 +39,9 @@ In both cases, detected licenses are canonicalised against the [SPDX license lis
 This happens when there is no identifiable license information in the dependency's artifacts AND the dependency has no fallback information either.  By raising a bug including the input(s) that produced the incorrect output, you give me the opportunity to manually determine the licenses for those dep(s) and update the [fallback list](https://github.com/pmonks/lice-comb/blob/data/deps/fallbacks.edn) accordingly.
 
 **Q.** How does this differ from the license detection logic in recent versions of `tools.deps`?  
-**A.** The license detection logic in `tools.deps` only considers the `<licenses>` block in the deployed pom file for each dependency, which means that it won't detect any licenses in dependencies that don't include that metadata in their pom (even though they may, for example, include a `LICENSE` file inside their deployed JAR), nor can it detect licenses in git coordinate style dependencies at all.  This matters because some Maven repositories (notably [Clojars](https:/clojars.org/)) don't mandate `<licenses>` metadata in the poms of artifacts they host.  It also has a smaller set of [SPDX license id canonicalisation patterns](https://github.com/clojure/tools.deps.alpha/blob/f7f86ea757585ab5b28ccef7c4d77b0201a60522/src/main/clojure/clojure/tools/cli/api.clj#L148-L176).
+**A.** The license detection logic in `tools.deps` only considers license names from the `<licenses>` block in the deployed pom file for each Maven dependency, and the [SPDX license id canonicalisation logic](https://github.com/clojure/tools.deps.alpha/blob/f7f86ea757585ab5b28ccef7c4d77b0201a60522/src/main/clojure/clojure/tools/cli/api.clj#L148-L176) is simpler than that used in `lice-comb`. It also ignores git coordinate dependencies entirely.
+
+These things matter because some Maven repositories (notably [Clojars](https:/clojars.org/)) don't mandate `<licenses>` metadata in the poms of artifacts they host, and git coordinates are an increasingly popular way to specify dependencies in `tools.deps`-based projects.
 
 ## Contributor FAQs
 
