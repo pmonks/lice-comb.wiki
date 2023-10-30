@@ -1,47 +1,72 @@
 ## Usage FAQs
 
 **Q.** How comprehensive and reliable is the license detection logic?  
-**A.** While it makes a pretty good effort to find license information, this logic is no substitute for a forensic software license compliance service (such as [fossology](https://fossology.github.io/), [WhiteSource](https://www.whitesourcesoftware.com/), [fossa](https://fossa.com/), [SourceAuditor](https://sourceauditor.com/compliance/index.php/legal-and-compliance-professionals/), [nexB/scancode](https://github.com/nexB/scancode-toolkit) etc.).  It is, however, substantially cheaper than some of those services (i.e. free), substantially easier to use (it's just a library, not an entire application), and substantially better supported through [existing Clojure tooling](https://github.com/pmonks/tools-licenses).
+**A.** While it makes a pretty good effort to find license information and detect which license(s) they represent, this library is no substitute for a forensic software license compliance service (such as [fossology](https://fossology.github.io/), [WhiteSource](https://www.whitesourcesoftware.com/), [fossa](https://fossa.com/), [SourceAuditor](https://sourceauditor.com/compliance/index.php/legal-and-compliance-professionals/), [nexB/scancode](https://github.com/nexB/scancode-toolkit) etc.).  It is, however, substantially cheaper than some of those services (i.e. free), substantially easier to use (it's just a library, not an entire application), and substantially better supported through [existing Clojure tooling](https://github.com/pmonks/tools-licenses).
 
 **Q.** How does it work?  
-**A.** The highest level API ([`lice-comb.deps/deps-licenses`](https://pmonks.github.io/lice-comb/lice-comb.deps.html#var-deps-licenses)) takes as input a tools.deps "lib map" (as returned by various functions in the [`tools.deps.alpha` API](https://clojure.github.io/tools.deps.alpha/clojure.tools.deps.alpha-api.html)), and for each dependency contained therein scans that dependency for licenses.
+**A.** At its core, `lice-comb` provides license detection based on 3 fundamentally different types of input:
 
-For Maven (`:mvn`) dependencies, this involves:
-1. reading the pom file for that dependency (and, optionally, its parent pom(s)), and pulling out the data in any `<licenses>` elements that are found
-2. if the pom and any parent pom(s) don't contain any `<licenses>`, the dependency's JAR file(s) are scanned for [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L30-L37), and the license(s) (if any) in each one are identified.
+1. A license name
+2. A license URI
+3. A license text
 
-For Git (`:deps`) dependencies, this involves scanning the cloned git repository on disk, looking for [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L30-L37), and then identifying which license(s) (if any) are in each one.
+License names are matched via a 3 step process:
+1. Checking whether the name is an [SPDX license expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/)
+2. Checking whether the name is a URI, and if so performing license URI matching on it
+3. Attempting to construct an SPDX license expression by parsing the name
 
-In both cases, detected licenses are canonicalised against the [SPDX license list](https://spdx.org/licenses/), and (with a few exceptions) the results are SPDX license identifiers.  At the time of writing, the exceptions are:
-* `NON-SPDX-Public-Domain` - [SPDX legal counsel have determined that public domain declarations are not legalistically a licensing mechanism](https://wiki.spdx.org/view/Legal_Team/Decisions/Dealing_with_Public_Domain_within_SPDX_Files), and have declined to assign an identifier for it. Because many works released into the public domain contain no other identifiable licensing information, I've elected to use this fake identifier to clearly signal such works, since (for example) the [Apache Software Foundation has a slightly different take on whether public domain works can be legally used in downstream Apache-licensed works or not](https://www.apache.org/legal/resolved.html#handling-public-domain-licensed-works).
-* `NON-SPDX-Unknown (name)` - this pattern is used when a license name is read out of a pom file, but `lice-comb` can't match it to any known license.  I consider this a bug in almost all cases, so if you see this, [please raise an issue](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md) and provide the pom or dependency that resulted in this license appearing.
+License URIs are matched via a 2 step process:
+1. Checking whether the URI is contained in the [SPDX License List](https://spdx.org/licenses/) or [SPDX Exception List](https://spdx.org/licenses/exceptions-index.html)
+2. Attempting to retrieve the plain text content of the URI, and if successful performing license text matching on it
 
-**Q.** How is pom license information canonicalised?  
-**A.** For each `<license>` element in a pom (or its parent poms), the `<url>` is looked up in the SPDX license list and if there's a match, that match is used.  If there's no match the `<name>` is used to perform a match against the license names in the SPDX license list plus a set of common [aliases](https://github.com/pmonks/lice-comb/blob/data/spdx/aliases.edn), and again if there's a match, that match is used.  Note that both of these matching steps do some simplification to avoid false negatives due to typos, whitespace, etc.
+License texts are matched using the [SPDX Matching Guidelines](https://spdx.github.io/spdx-spec/v2.3/license-matching-guidelines-and-templates/), specifically as implemented by the [Spdx-Java-Library](https://github.com/spdx/Spdx-Java-Library).  Note that this form of matching is computationally expensive, and tends to be very slow, so it is a last resort for `lice-comb`.
 
-**Q.** How are freeform license text files (LICENSES, COPYING, etc.) canonicalised?  
-**A.** The logic pulls out the first two non-blank lines of content in the file, attempts to match it against the official license names in the SPDX license list, and if there's no match, uses a set of common [aliases](https://github.com/pmonks/lice-comb/blob/data/spdx/aliases.edn) to try to determine the license.
+`lice-comb` also wraps these fundamental primitive operations in a series of convenience functions that support license detection within files, directories, ZIP archives, [Maven `pom.xml` files](https://maven.apache.org/pom.html), and [tools.deps](https://clojure.org/guides/deps_and_cli) and [Leiningen](https://leiningen.org/) style dependencies (Clojure data structures).  These convenience functions all ultimately boil down to one or more of the 3 fundamental operations however (license name matching, license URI matching, or license text matching).
 
-**Q.** Why not use [SPDX's matching guidelines](https://spdx.dev/license-list/matching-guidelines/) for these files? That seems like a more robust approach.  
-**A.** [That is absolutely being considered](https://github.com/pmonks/lice-comb/issues/3).  I'd love to hear your comments / thoughts / suggestions, especially on how to implement this efficiently; the SPDX approach requires matching every probable license text against _every_ license template (since some license texts actually include multiple licenses - something `lice-comb` is currently unable to detect).
+**Q.** Why should I license my project?  
+**A.** tl;dr - to protect yourself and to protect downstream users, and make it clear how both are achieved.  [JohnnyJayJay has written an excellent blog post that goes into a lot more detail.](https://leftfold.tech/posts/licensing-revelations/)
 
-**Q.** Are files containing [SPDX documents](https://spdx.dev/resources/use/#documents) read by `lice-comb`?  
-**A.** [Not yet](https://github.com/pmonks/lice-comb/issues/4).  While I consider this "low-hanging fruit" to implement, the sad reality is that the use of such documents is not widespread in the JVM ecosystem so the benefit is also low.
+**Q.** How should I choose license(s) for my project?  
+**A.** This is well beyond the scope of `lice-comb`, but there are sites that can help, including:
+* [choosealicense](https://choosealicense.com/)
+* [The EU's JLA](https://joinup.ec.europa.eu/collection/eupl/solution/joinup-licensing-assistant/jla-find-and-compare-software-licenses)
+* [The FSF](https://www.gnu.org/licenses/license-recommendations.html)
+* [GitHub](https://github.com/readme/guides/open-source-licensing)
+* [FOSSA](https://fossa.com/blog/how-choose-right-open-source-license/)
+* ...and many others...
 
-**Q.** What if an artifact includes licenses from other software it depends upon / incorporates? Won't that be mis-reported as a license for the dependency that artifact is part of itself?  
-**A.** If those licenses are placed in [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L30-L37), then yes they will.  Sadly the vast majority of JVM-ecosystem libraries (including Clojure libraries) don't yet use things like SPDX to express those kinds of more complex / nuanced licensing situations, so there's no deterministic way for a tool (any tool) to detect whether any given license fragment found in an artifact refers to that artifact or something upstream.  All I can suggest is that you treat dependencies that have multiple detected licenses as something that will need further manual investigation.
+**Q.** How should I configure my project to make it easy for `lice-comb` to correctly detect my project's license(s)?  
+**A.** There are several things you should do:
+1. If you're deploying your project (e.g. to a Maven artifacts repository), ensure your `pom.xml` file includes a single `<licenses><license><name>` element, and place an [SPDX License Expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/) in that element that describes your chosen license(s).
+2. Include a _plain text_ `LICENSE` file in the root of your source repository, containing the official, unedited (except where required by the license) license text of your chosen license.  If you've chosen a multiple licenses, concatenate those texts, and delimit them with whitespace and a phrase such as "OR, AT YOUR DISCRETION".
+3. Consider adding an [SPDX license document](https://spdx.dev/learn/overview/#producing) to the root of your source repository as well.  While `lice-comb` doesn't use those (yet - see below), many tools do, and they're the best way to communicate your chosen license(s).
 
-**Q.** But I'm using an upstream dependency that requires me to include their license in my derivative work; how should I handle this?  
-**A.** For starters make it easy for someone to manually figure out that that's what's going on; you might have some explanatory text in your README, or place the upstream dependency's license text in some kind of "namespaced" folder structure, or wotnot.  You might also consider putting those license texts in a file that `lice-comb` doesn't scan for license fragments (`NOTICES` is a good choice, for example).
+**Q.** What if an artifact includes licenses from other software it depends upon / incorporates? Won't that be misreported as a license for the dependency that artifact is part of itself?  
+**A.** If those licenses are placed in [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L29), then yes they will.  Sadly the vast majority of JVM ecosystem libraries (including Clojure libraries) don't yet use things like SPDX to express those kinds of more complex / nuanced licensing situations, so there's no deterministic way for a tool (any tool) to detect whether any given license fragment found in an artifact refers to that artifact or something upstream.  All I can suggest is that you treat dependencies that have multiple detected licenses as something that will need further manual investigation.
 
-**Q.** `lice-comb` is not detecting a license for something that it should (a license name, text, or a `tools.deps` dependency that I suspect has a license). What should I do?  
+**Q.** I'm using an upstream dependency that requires me to include their license in my derivative work; how should I handle this?  
+**A.** For starters make it easy for someone to manually figure out that that's what's going on; you might have some explanatory text in your README, or place the upstream dependency's license text in some kind of "namespaced" folder structure, or wot-not.  You might also consider putting those license texts in a file that `lice-comb` doesn't scan for license fragments (`NOTICES` is a good choice, for example).
+
+**Q.** Are files containing [SPDX documents](https://spdx.dev/learn/overview/#producing) read by `lice-comb`?  
+**A.** [Not yet](https://github.com/pmonks/lice-comb/issues/4).  While I consider this "low-hanging fruit" to implement, the sad reality is that the use of such documents is not widespread in the JVM ecosystem so the benefit is also low.  Please 👍 or comment on that issue if you'd like to see this implemented.
+
+**Q.** `lice-comb` is not detecting a license for something that it should. What should I do?  
 **A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
-This happens when there is no identifiable license information in the dependency's artifacts AND the dependency has no fallback information either.  By raising a bug including the input(s) that produced the incorrect output, you give me the opportunity to manually determine the licenses for those dep(s) and update the [fallback list](https://github.com/pmonks/lice-comb/blob/data/deps/fallbacks.edn) accordingly.
 
-**Q.** How does this differ from the license detection logic in recent versions of `tools.deps`?  
-**A.** The license detection logic in `tools.deps` only considers license names from the `<licenses>` block in the deployed pom file for each Maven dependency, and the [SPDX license id canonicalisation logic](https://github.com/clojure/tools.deps.alpha/blob/f7f86ea757585ab5b28ccef7c4d77b0201a60522/src/main/clojure/clojure/tools/cli/api.clj#L148-L176) is simpler than that used in `lice-comb`. It also ignores git coordinate dependencies entirely.
+## Build Tool FAQs
 
-These things matter because some Maven repositories (notably [Clojars](https:/clojars.org/)) don't mandate `<licenses>` metadata in the poms of artifacts they host, and git coordinates are an increasingly popular way to specify dependencies in `tools.deps`-based projects.
+**Q.** I use tools.deps - why shouldn't I just use its built-in `list` command (which includes license information)?  
+**A.** tools.deps' license discovery logic (provided via the command `clj -X:deps list`) has several serious shortcomings, including:
+* It only scans `pom.xml` files for license information, and silently ignores projects that don't have license tags in their `pom.xml` file, or don't have a `pom.xml` file at all.  This is a problem because:
+  * git-only dependencies don't need a `pom.xml` file (and in practice most don't provide one)
+  * [Clojars only recently started mandating license information in the `pom.xml` files it hosts](https://github.com/clojars/clojars-web/issues/873), and as of mid-2023 around 1/3 of all projects deployed hosted there do not include any licensing information in their `pom.xml` files
+* It's coupled to tools.deps and cannot easily be consumed as an independent library.  It's also dependent on tools.deps state management (e.g. requires `pom.xml` files to be downloaded locally).
+* It doesn't canonicalise license information to SPDX Expressions (it leaves canonicalisation, a fairly difficult problem, to the caller).
+
+If you're using [`tools.build`](https://clojure.org/guides/tools_build) for your builds, the [`tools-licenses`](https://github.com/pmonks/tools-licenses) plugin is available, and leverages `lice-comb` behind the scenes.
+
+**Q.** Why not use Leiningen's `lein-licenses` plugin?  
+**A.** It was deprecated by the author some years ago, and [the repository archived in 2020](https://github.com/technomancy/lein-licenses).  But you can use [JohnnyJayJay's alternative `lein-licenses` plugin](https://github.com/JohnnyJayJay/lein-licenses/) instead, as it leverages `lice-comb` behind the scenes.
 
 ## Contributor FAQs
 
@@ -51,13 +76,13 @@ These things matter because some Maven repositories (notably [Clojars](https:/cl
 **Q.** How do I build and/or test `lice-comb`?  
 **A.** `lice-comb` uses `tools.build`. You can get a list of available tasks by running:
 
-* `clojure -A:deps -T:build help/doc`
+* `clj -A:deps -T:build help/doc`
 
 Of particular interest are:
-* `clojure -T:build test` - run the unit tests
-* `clojure -T:build lint` - run the linters (clj-kondo and eastwood)
-* `clojure -T:build ci` - run the full CI suite (check for outdated dependencies, run the unit tests, run the linters)
-* `clojure -T:build install` - build the JAR and install it locally (e.g. so you can test it with downstream code)
+* `clj -T:build test` - run the unit tests
+* `clj -T:build lint` - run the linters (clj-kondo and eastwood)
+* `clj -T:build ci` - run the full CI suite (check for outdated dependencies, run the unit tests, run the linters)
+* `clj -T:build install` - build the JAR and install it locally (e.g. so you can test it with downstream code)
 
-**Q.** When running the tests, I get warnings logged with the message `Unable to find a license for 'BSD'`. Is this a bug?  
-**A.** No. The license string "BSD" is ambiguous (there are several legally distinct forms of the BSD license), so `lice-comb` deliberately doesn't attempt to guess which one is meant when presented with that value.  For those tests where a dependency was provided that uses this ambiguous license name (e.g. `org.ow2.asm/asm`), a manually verified [fallback](https://github.com/pmonks/lice-comb/blob/data/deps/fallbacks.edn) is used to disambiguate.
+**Q.** The tests take a _really_ long time - is this expected?  
+**A.** Yes, especially the first time you run them.  The [`Spdx-Java-Library`](https://github.com/spdx/Spdx-Java-Library) (used by [`clj-spdx`](https://github.com/pmonks/clj-spdx), which in turn is used by `lice-comb`) downloads the SPDX license and exceptions lists, plus all of the various templates for all of the licenses contained therein, the first time it's used.  These files are cached locally, but downloading them the first time can take a while (especially over a poor internet connection).  The unit tests are also pretty exhaustive - as of v2.0 `lice-comb` includes over 1,100 tests, and some of those tests (especially the license text matching tests) are expensive.  On my laptop a fully cached run of the tests takes just over 3 minutes, while an uncached test is closer to 5.
