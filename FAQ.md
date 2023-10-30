@@ -50,7 +50,7 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 **Q.** Are files containing [SPDX documents](https://spdx.dev/learn/overview/#producing) read by `lice-comb`?  
 **A.** [Not yet](https://github.com/pmonks/lice-comb/issues/4).  While I consider this "low-hanging fruit" to implement, the sad reality is that the use of such documents is not widespread in the JVM ecosystem so the benefit is also low.  Please 👍 or comment on that issue if you'd like to see this implemented.
 
-**Q.** `lice-comb` is not detecting a license for something that it should. What should I do?  
+**Q.** `lice-comb` is not detecting a license for something that has a license. What should I do?  
 **A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
 
 ## Build Tool FAQs
