@@ -1,3 +1,7 @@
+## Disclaimer
+
+**The author and contributors to `lice-comb` are not lawyers, and neither they nor `lice-comb` itself provide legal advice.  This is simply a tool that might help you and your legal counsel perform licensing due diligence on your projects.**
+
 ## Usage FAQs
 
 **Q.** How comprehensive and reliable is the license detection logic?  
