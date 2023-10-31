@@ -30,7 +30,7 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 **Q.** Why should I license my project?  
 **A.** tl;dr - to protect yourself and to protect downstream users, and make it clear how both are achieved.  [JohnnyJayJay has written an excellent blog post that goes into a lot more detail.](https://leftfold.tech/posts/licensing-revelations/)
 
-**Q.** How should I choose license(s) for my project?  
+**Q.** What license(s) should I choose for my project?  
 **A.** This is well beyond the scope of `lice-comb`, but there are sites that can help, including:
 * [choosealicense](https://choosealicense.com/)
 * [The EU's JLA](https://joinup.ec.europa.eu/collection/eupl/solution/joinup-licensing-assistant/jla-find-and-compare-software-licenses)
@@ -41,7 +41,7 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 
 **Q.** How should I configure my project to make it easy for `lice-comb` to correctly detect my project's license(s)?  
 **A.** There are several things you should do:
-1. If you're deploying your project (e.g. to a Maven artifact repository), ensure your `pom.xml` file includes a single `<licenses><license><name>` element and place an [SPDX License Expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/) in that element that describes your chosen license(s).
+1. If you're deploying your project (e.g. to a Maven artifact repository - Clojars, Maven Central, etc.), ensure your `pom.xml` file includes a single `<licenses><license><name>` element and place an [SPDX License Expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/) in that element that describes your chosen license(s).
 2. Include a _plain text_ `LICENSE` file in the root of your source repository, containing the official, unedited (except where required by the license) license text of your chosen license.  If you've chosen multiple licenses, concatenate those texts, and delimit them with whitespace and a phrase such as "OR, AT YOUR DISCRETION".
 3. Consider adding an [SPDX license document](https://spdx.dev/learn/overview/#producing) to the root of your source repository as well.  While `lice-comb` doesn't use those (yet - see below), many tools do, and they're the best way to unambiguously communicate your chosen license(s).
 
