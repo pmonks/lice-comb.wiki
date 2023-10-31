@@ -1,6 +1,6 @@
 ## Disclaimer
 
-**The author and contributors to `lice-comb` are not lawyers, and neither they nor `lice-comb` itself provide legal advice.  This is simply a tool that might help you and your legal counsel perform licensing due diligence on your projects.**
+**The author and contributors to `lice-comb` are not lawyers, and neither they nor `lice-comb` itself provides legal advice. This is nothing more than logic to assist in finding license information.**
 
 ## Usage FAQs
 
