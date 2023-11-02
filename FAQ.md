@@ -47,11 +47,12 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 * [FOSSA](https://fossa.com/blog/how-choose-right-open-source-license/)
 * ...and many others...
 
-**Q.** How should I configure my project to make it easy for `lice-comb` to correctly detect my project's license(s)?  
+**Q.** How should I configure my Clojure project to make it easy for `lice-comb` (and other tools) to correctly detect my project's license(s)?  
 **A.** There are several things you should do:
 1. If you're deploying your project (e.g. to a Maven artifact repository - Clojars, Maven Central, etc.), ensure your `pom.xml` file includes a single `<licenses><license><name>` element and place an [SPDX License Expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/) in that element that describes your chosen license(s).
 2. Include a _plain text_ `LICENSE` file in the root of your source repository, containing the official, unedited (except where required by the license) license text of your chosen license.  If you've chosen multiple licenses, concatenate those texts, and delimit them with whitespace and a phrase such as "OR, AT YOUR DISCRETION".
-3. Consider adding an [SPDX license document](https://spdx.dev/learn/overview/#producing) to the root of your source repository as well.  While `lice-comb` doesn't use those (yet - see below), many tools do, and they're the best way to unambiguously communicate your chosen license(s).
+3. Include the standard license headers for your license(s) as a block comment in the top of every source file.  The forensic tools mentioned above usually scan source-code in addition to deployed artifacts.
+4. Consider adding an [SPDX license document](https://spdx.dev/learn/overview/#producing) to the root of your source repository as well.  While `lice-comb` doesn't use those (yet - see below), many tools do, and they're the best way to unambiguously communicate your chosen license(s).
 
 **Q.** What if an artifact includes licenses from other software it depends upon / incorporates? Won't that be misreported as a license for the dependency that artifact is part of itself?  
 **A.** If those licenses are placed in [probable license files](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/files.clj#L29), then yes they will.  Sadly the vast majority of JVM ecosystem libraries (including Clojure libraries) don't yet use things like SPDX to express those kinds of more complex / nuanced licensing situations, so there's no deterministic way for a tool (any tool) to detect whether any given license fragment found in an artifact refers to that artifact or something upstream.  All I can suggest is that you treat dependencies that have multiple detected licenses as something that will need further manual investigation.
@@ -64,21 +65,6 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 
 **Q.** `lice-comb` is not detecting a license for something that has a license. What should I do?  
 **A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
-
-## Build Tool FAQs
-
-**Q.** I use tools.deps - why shouldn't I just use its built-in `list` command (which includes license information)?  
-**A.** tools.deps' license discovery logic (provided via the command `clj -X:deps list`) has several serious shortcomings, including:
-* It only scans `pom.xml` files for license information, and silently ignores projects that don't have license tags in their `pom.xml` file, or don't have a `pom.xml` file at all.  This is a problem because:
-  * git-only dependencies don't need a `pom.xml` file (and in practice most don't provide one)
-  * [Clojars only recently started mandating license information in the `pom.xml` files it hosts](https://github.com/clojars/clojars-web/issues/873), and as of mid-2023 around 1/3 of all projects deployed hosted there do not include any licensing information in their `pom.xml` files
-* It's coupled to tools.deps and cannot easily be consumed as an independent library.  It's also dependent on tools.deps state management (e.g. requires `pom.xml` files to be downloaded locally).
-* It doesn't canonicalise license information to SPDX Expressions (it leaves canonicalisation, a fairly difficult problem, to the caller).
-
-If you're using [`tools.build`](https://clojure.org/guides/tools_build) for your builds, the [`tools-licenses`](https://github.com/pmonks/tools-licenses) plugin is available, and leverages `lice-comb` behind the scenes.
-
-**Q.** Why not use Leiningen's `lein-licenses` plugin?  
-**A.** It was deprecated by the author some years ago, and [the repository archived in 2020](https://github.com/technomancy/lein-licenses).  But you can use [JohnnyJayJay's alternative `lein-licenses` plugin](https://github.com/JohnnyJayJay/lein-licenses/) instead, as it leverages `lice-comb` behind the scenes.
 
 ## Contributor FAQs
 
