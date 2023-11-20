@@ -4,16 +4,11 @@
 
 ## Usage FAQs
 
-**Q.** I'm seeing `LicenseRef-lice-comb-` SPDX license identifiers in the returned data - what are those?  
-**A.** SPDX offers an "escape hatch" mechanism for license identifiers called `LicenseRef`s. These allow developers to express license identifier information for licenses that haven't been standardised in the official [SPDX license list](https://spdx.org/licenses/); for example a common use is to reference commercial/proprietary licenses in non-open-source software products' SPDX license expressions.
-
-`lice-comb` uses `LicenseRef`s for things it finds that are not in the SPDX license list, including:
-1. Public Domain attestations (`LicenseRef-lice-comb-PUBLIC-DOMAIN`).  This does not have an SPDX license identifier since legally, "public domain" is not a licensing mechanism, and has substantial variance in legal meaning across different jurisdictions; it doesn't even exist as a legal concept in some countries (Germany, for example).  [This SPDX wiki page](https://wiki.spdx.org/view/Legal_Team/Decisions/Dealing_with_Public_Domain_within_SPDX_Files) goes into more detail about this important legal point.
-2. Commercial/Proprietary/All Rights Reserved attestations (`LicenseRef-lice-comb-PROPRIETARY-COMMERCIAL`).  `lice-comb` groups all of these types of licenses together into a single `LicenseRef`, and leaves the specifics of what that means to the user to figure out (there are effectively an infinite variety of proprietary licenses out there, and `lice-comb` is primarily intended to be used with SPDX-listed open source licenses).
-3. License names that can't be identified by `lice-comb` (`LicenseRef-lice-comb-UNIDENTIFIED[-optional-suffix]`).  This means that the logic found a license name, but couldn't figure out which license(s) it represented.  If you see this please raise an issue [here](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md), including the full `LicenseRef` value, and ideally also the source (the file or dependency or whatever) that resulted in that output.  This is highly likely to be a bug in the license name detection code in `lice-comb`.
-
 **Q.** How comprehensive and reliable is the license detection logic?  
 **A.** While it makes a pretty good effort to find license information and detect which license(s) they represent in the Clojure/Java (Maven) ecosystem, this library is no substitute for a forensic software license compliance tool or service (such as [ort](https://github.com/oss-review-toolkit/ort), [fossology](https://fossology.github.io/), [fossa](https://fossa.com/), [SourceAuditor](https://sourceauditor.com/compliance/index.php/legal-and-compliance-professionals/), [nexB/scancode](https://github.com/nexB/scancode-toolkit) etc.).  It is, however, substantially cheaper than some of those services (i.e. free), substantially easier to use (it's just a library, not an entire application), and substantially better supported through [existing Clojure tooling](https://github.com/pmonks/tools-licenses).
+
+**Q.** `lice-comb` is not detecting a license for something that has a license. What should I do?  
+**A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
 
 **Q.** How does it work?  
 **A.** At its core, `lice-comb` provides license detection based on 3 fundamentally different types of input:
@@ -34,6 +29,25 @@ License URIs are matched via a 2 step process:
 License texts are matched using the [SPDX Matching Guidelines](https://spdx.github.io/spdx-spec/v2.3/license-matching-guidelines-and-templates/), specifically as implemented by the [Spdx-Java-Library](https://github.com/spdx/Spdx-Java-Library).  Note that this form of matching is computationally expensive, and tends to be very slow, so it is a last resort for `lice-comb`.
 
 `lice-comb` also wraps these fundamental primitive operations in a series of convenience functions that support license detection within files, directories, ZIP archives, Maven GAVs and [`pom.xml` files](https://maven.apache.org/pom.html), and [tools.deps](https://clojure.org/guides/deps_and_cli) and [Leiningen](https://leiningen.org/) style dependencies (Clojure data structures).  These convenience functions all ultimately boil down to one or more of the 3 fundamental operations however (license name matching, license URI matching, or license text matching).
+
+**Q.** I'm seeing `LicenseRef-lice-comb-` SPDX license identifiers in the returned data - what are those?  
+**A.** SPDX offers an "escape hatch" mechanism for license identifiers called `LicenseRef`s. These allow developers to express license identifier information for licenses that haven't been standardised in the official [SPDX license list](https://spdx.org/licenses/); for example a common use is to reference commercial/proprietary licenses in non-open-source software products' SPDX license expressions.
+
+`lice-comb` uses `LicenseRef`s for things it finds that are not in the SPDX license list, including:
+1. Public Domain attestations (`LicenseRef-lice-comb-PUBLIC-DOMAIN`).  This does not have an SPDX license identifier since legally, "public domain" is not a licensing mechanism, and has substantial variance in legal meaning across different jurisdictions; it doesn't even exist as a legal concept in some countries (Germany, for example).  [This SPDX wiki page](https://wiki.spdx.org/view/Legal_Team/Decisions/Dealing_with_Public_Domain_within_SPDX_Files) goes into more detail about this important legal point.
+2. Commercial/Proprietary/All Rights Reserved attestations (`LicenseRef-lice-comb-PROPRIETARY-COMMERCIAL`).  `lice-comb` groups all of these types of licenses together into a single `LicenseRef`, and leaves the specifics of what that means to the user to figure out (there are effectively an infinite variety of proprietary licenses out there, and `lice-comb` is primarily intended to be used with SPDX-listed open source licenses).
+3. License names that can't be identified by `lice-comb` (`LicenseRef-lice-comb-UNIDENTIFIED[-optional-suffix]`).  This means that the logic found a license name, but couldn't figure out which license(s) it represented.  If you see this please raise an issue [here](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md), including the full `LicenseRef` value, and ideally also the source (the file or dependency or whatever) that resulted in that output.  This is highly likely to be a bug in the license name detection code in `lice-comb`.
+
+**Q.** Are files containing [SPDX documents](https://spdx.dev/learn/overview/#producing) read by `lice-comb`?  
+**A.** [Not yet](https://github.com/pmonks/lice-comb/issues/4).  While I consider this "low-hanging fruit" to implement, the sad reality is that the use of such documents is not widespread in the JVM ecosystem so the benefit is also low.  Please 👍 or comment on that issue if you'd like to see this implemented.
+
+**Q.** It looks like `lice-comb` is multi-threaded internally. Is that correct?  
+**A.** Yes. `lice-comb`'s logic has no shared mutable state, and reads from a large number of input sources that require I/O (from disk, from the internet), so it's a great use case for multi-threading.  On JVMs that support virtual threads (JDK 21+), `lice-comb` will use those instead of platform threads for even better resource usage (being I/O bound, most of `lice-comb`'s threads are parked waiting for I/O for much of their elapsed runtime, and virtual threads have notable advantages over platform threads in this context).
+
+**Q.** Does `lice-comb` monkey patch virtual threads into Clojure core, which might affect my code?  
+**A.** No. On JVMs that support virtual threads `lice-comb` uses a [custom implementation of `pmap`](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/impl/vthread_pmap.clj) that leverages virtual threads (and [uses standard `pmap` on JVMs that don't support them](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/impl/non_vthread_pmap.clj)).
+
+## Licensing FAQs
 
 **Q.** Why should I license my project?  
 **A.** tl;dr - to protect yourself and to protect downstream users, and make it clear how both are achieved.  [JohnnyJayJay has written an excellent blog post that goes into a lot more detail.](https://leftfold.tech/posts/licensing-revelations/)
@@ -59,19 +73,6 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 
 **Q.** I'm using an upstream dependency that requires me to include their license in my derivative work; how should I handle this?  
 **A.** For starters make it easy for someone to manually figure out that that's what's going on; you might have some explanatory text in your README, or place the upstream dependency's license text in some kind of "namespaced" folder structure, or wot-not.  You might also consider putting those license texts in a file that `lice-comb` doesn't scan for license fragments (`NOTICES` is a good choice, for example).
-
-**Q.** Are files containing [SPDX documents](https://spdx.dev/learn/overview/#producing) read by `lice-comb`?  
-**A.** [Not yet](https://github.com/pmonks/lice-comb/issues/4).  While I consider this "low-hanging fruit" to implement, the sad reality is that the use of such documents is not widespread in the JVM ecosystem so the benefit is also low.  Please 👍 or comment on that issue if you'd like to see this implemented.
-
-**Q.** `lice-comb` is not detecting a license for something that has a license. What should I do?  
-**A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
-
-**Q.** It looks like `lice-comb` is multi-threaded internally. Is that correct?  
-**A.** Yes. `lice-comb`'s logic has no shared mutable state, and reads from a large number of input sources that require I/O (from disk, from the internet), so it's a great use case for multi-threading.  On JVMs that support virtual threads (JDK 21+), `lice-comb` will use those instead of platform threads for even better resource usage (being I/O bound, most of `lice-comb`'s threads are parked waiting for I/O for much of their elapsed runtime, and virtual threads have notable advantages over platform threads in this context).
-
-**Q.** Does `lice-comb` monkey patch virtual threads into Clojure core, which might affect my code?  
-**A.** No. On JVMs that support virtual threads `lice-comb` uses a [custom implementation of `pmap`](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/impl/vthread_pmap.clj) that leverages virtual threads (and [uses standard `pmap` on JVMs that don't support them](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/impl/non_vthread_pmap.clj)).
-
 
 ## Contributor FAQs
 
