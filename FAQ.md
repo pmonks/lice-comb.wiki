@@ -33,7 +33,7 @@ License URIs are matched via a 2 step process:
 
 License texts are matched using the [SPDX Matching Guidelines](https://spdx.github.io/spdx-spec/v2.3/license-matching-guidelines-and-templates/), specifically as implemented by the [Spdx-Java-Library](https://github.com/spdx/Spdx-Java-Library).  Note that this form of matching is computationally expensive, and tends to be very slow, so it is a last resort for `lice-comb`.
 
-`lice-comb` also wraps these fundamental primitive operations in a series of convenience functions that support license detection within files, directories, ZIP archives, [Maven `pom.xml` files](https://maven.apache.org/pom.html), and [tools.deps](https://clojure.org/guides/deps_and_cli) and [Leiningen](https://leiningen.org/) style dependencies (Clojure data structures).  These convenience functions all ultimately boil down to one or more of the 3 fundamental operations however (license name matching, license URI matching, or license text matching).
+`lice-comb` also wraps these fundamental primitive operations in a series of convenience functions that support license detection within files, directories, ZIP archives, Maven GAVs and [`pom.xml` files](https://maven.apache.org/pom.html), and [tools.deps](https://clojure.org/guides/deps_and_cli) and [Leiningen](https://leiningen.org/) style dependencies (Clojure data structures).  These convenience functions all ultimately boil down to one or more of the 3 fundamental operations however (license name matching, license URI matching, or license text matching).
 
 **Q.** Why should I license my project?  
 **A.** tl;dr - to protect yourself and to protect downstream users, and make it clear how both are achieved.  [JohnnyJayJay has written an excellent blog post that goes into a lot more detail.](https://leftfold.tech/posts/licensing-revelations/)
@@ -65,6 +65,13 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 
 **Q.** `lice-comb` is not detecting a license for something that has a license. What should I do?  
 **A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
+
+**Q.** It looks like `lice-comb` is multi-threaded internally. Is that correct?  
+**A.** Yes. `lice-comb`'s logic has no shared mutable state, and reads from a large number of input sources that require I/O (from disk, from the internet), so it's a great use case for multi-threading.  On JVMs that support virtual threads (JDK 21+), `lice-comb` will use those instead of platform threads for even better resource usage (being I/O bound, most of `lice-comb`'s threads are parked waiting for I/O for much of their elapsed runtime, and virtual threads have notable advantages over platform threads in this context).
+
+**Q.** Does `lice-comb` monkey patch virtual threads into Clojure core, which might affect my code?  
+**A.** No. On JVMs that support virtual threads `lice-comb` uses a [custom implementation of `pmap`](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/impl/vthread_pmap.clj) that leverages virtual threads (and [uses standard `pmap` on JVMs that don't support them](https://github.com/pmonks/lice-comb/blob/main/src/lice_comb/impl/non_vthread_pmap.clj)).
+
 
 ## Contributor FAQs
 
