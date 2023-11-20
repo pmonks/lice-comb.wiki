@@ -30,7 +30,7 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 
 `lice-comb` also wraps these fundamental primitive operations in a series of convenience functions that support license detection within files, directories, ZIP archives, Maven GAVs and [`pom.xml` files](https://maven.apache.org/pom.html), and [tools.deps](https://clojure.org/guides/deps_and_cli) and [Leiningen](https://leiningen.org/) style dependencies (Clojure data structures).  These convenience functions all ultimately boil down to one or more of the 3 fundamental operations however (license name matching, license URI matching, or license text matching).
 
-**Q.** I'm seeing `LicenseRef-lice-comb-` SPDX license identifiers in the returned data - what are those?  
+**Q.** I'm seeing `LicenseRef-lice-comb-[other text]` SPDX license identifiers in the returned data - what are those?  
 **A.** SPDX offers an "escape hatch" mechanism for license identifiers called `LicenseRef`s. These allow developers to express license identifier information for licenses that haven't been standardised in the official [SPDX license list](https://spdx.org/licenses/); for example a common use is to reference commercial/proprietary licenses in non-open-source software products' SPDX license expressions.
 
 `lice-comb` uses `LicenseRef`s for things it finds that are not in the SPDX license list, including:
