@@ -53,7 +53,7 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 ## Licensing FAQs
 
 **Q.** Why should I license my project?  
-**A.** tl;dr - to protect yourself and to protect downstream users, and make it clear how both are achieved.  [JohnnyJayJay has written an excellent blog post that goes into a lot more detail.](https://leftfold.tech/posts/licensing-revelations/)
+**A.** tl;dr - to protect yourself and to protect downstream users, and make it clear how both are achieved.  [Simon Phipps wrote in detail about this a decade ago](https://www.infoworld.com/article/2839560/sticking-a-license-on-everything.html), and more recently [JohnnyJayJay wrote an excellent blog post on the topic](https://leftfold.tech/posts/licensing-revelations/).
 
 **Q.** What license(s) should I choose for my project?  
 **A.** This is well beyond the scope of `lice-comb`, but there are sites that can help, including:
