@@ -48,7 +48,7 @@ License texts are matched using the [SPDX Matching Guidelines](https://spdx.gith
 **A.** Yes. `lice-comb`'s logic has no shared mutable state, and reads from a large number of input sources that require I/O (from disk, from the internet), so it's a great use case for multi-threading.  On JVMs that support virtual threads (JDK 21+), `lice-comb` will use those instead of platform threads for even better resource usage (being I/O bound, most of `lice-comb`'s threads are parked waiting for I/O for much of their elapsed runtime, and virtual threads have notable advantages over platform threads in this context).
 
 **Q.** Does `lice-comb` monkey patch virtual threads into Clojure core, which might affect my code?  
-**A.** No. `lice-comb` uses a micro library called [`embroidery`](https://github.com/pmonks/embroidery) that is opt-in, with graceful degradation on JVMs that don't support virtual threads.
+**A.** No. `lice-comb` uses a micro library called [`embroidery`](https://github.com/pmonks/embroidery) that is opt-in (doesn't mess with core Clojure or your own code), and supports graceful degradation on JVMs that don't support virtual threads.
 
 ## Licensing FAQs
 
