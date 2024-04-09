@@ -71,10 +71,10 @@ With that said, the author of `lice-comb` is of the opinion that open source lic
 4. **Network copyleft licenses** that place restrictions on use of the project AND any code that might be co-hosted with the project as part of a network accessible service (e.g. `AGPL-3.0`, `EUPL-1.2`)
 
 Picking a license is first and foremost a choice of picking one of these categories, and for each one the author likes these specific license choices:
-1. Permissive license: `Apache-2.0` - widely adopted, has better patent protections than other popular licenses in this category (e.g. `MIT`), and is [compatible with downstream `GPL-3.0` licensed code](https://www.gnu.org/licenses/license-list.en.html#GPLCompatibleLicenses)
-2. Weak copyleft license: `MPL-2.0` - widely adopted, compatible with downstream [`Apache-2.0`](https://www.apache.org/legal/resolved.html#category-b) and [`GPL-3.0`](https://www.gnu.org/licenses/license-list.en.html#GPLCompatibleLicenses) licensed code (unlike other popular licenses in this category e.g. [`LGPL-3.0`](https://www.apache.org/legal/resolved.html#category-x), [`EPL-2.0`](https://www.gnu.org/licenses/license-list.en.html#GPLIncompatibleLicenses))
-3. Strong copyleft license: `GPL-3.0` - widely adopted, not many alternatives 
-4. Network copyleft license: `AGPL-3.0` - widely adopted, not many alternatives
+1. **Permissive license: `Apache-2.0`** - widely adopted, has better patent protections than other popular licenses in this category (e.g. `MIT`), and is [compatible with downstream `GPL-3.0` licensed code](https://www.gnu.org/licenses/license-list.en.html#GPLCompatibleLicenses)
+2. **Weak copyleft license: `MPL-2.0`** - widely adopted, compatible with downstream [`Apache-2.0`](https://www.apache.org/legal/resolved.html#category-b) and [`GPL-3.0`](https://www.gnu.org/licenses/license-list.en.html#GPLCompatibleLicenses) licensed code (unlike other popular licenses in this category e.g. [`LGPL-3.0`](https://www.apache.org/legal/resolved.html#category-x), [`EPL-2.0`](https://www.gnu.org/licenses/license-list.en.html#GPLIncompatibleLicenses))
+3. **Strong copyleft license: `GPL-3.0`** - widely adopted, not many alternatives 
+4. **Network copyleft license: `AGPL-3.0`** - widely adopted, not many alternatives
 
 The author of `lice-comb` also **strongly** discourages anyone from "placing their code in the public domain".  This is a nebulous legal concept that varies from non-existent (e.g. in Germany) to vague (e.g. in the United States).  If you want to do this, please choose a "Public Domain like" license instead (`Unlicense`, `CC0`, etc.).
 
