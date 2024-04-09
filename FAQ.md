@@ -17,16 +17,16 @@
 2. A license URI
 3. A license text
 
-License names are matched via a 3 step process:
+**License names** are matched via a 3 step process:
 1. Checking whether the name is an [SPDX license expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/)
 2. Checking whether the name is a URI, and if so performing license URI matching on it
-3. Attempting to construct an SPDX license expression by parsing the name
+3. Attempting to construct an SPDX license expression by parsing the name (this is where most of the "secret sauce" of `lice-comb` is)
 
-License URIs are matched via a 2 step process:
+**License URIs** are matched via a 2 step process:
 1. Checking whether the URI is contained in the [SPDX License List](https://spdx.org/licenses/) or [SPDX Exception List](https://spdx.org/licenses/exceptions-index.html)
 2. Attempting to retrieve the plain text content of the URI, and if successful performing license text matching on it
 
-License texts are matched using the [SPDX Matching Guidelines](https://spdx.github.io/spdx-spec/v2.3/license-matching-guidelines-and-templates/), specifically as implemented by the [Spdx-Java-Library](https://github.com/spdx/Spdx-Java-Library).  Note that this form of matching is computationally expensive, and tends to be very slow, so it is a last resort for `lice-comb`.
+**License texts** are matched using the [SPDX Matching Guidelines](https://spdx.github.io/spdx-spec/v2.3/license-matching-guidelines-and-templates/), specifically as implemented by the [Spdx-Java-Library](https://github.com/spdx/Spdx-Java-Library).  Note that this form of matching is computationally expensive, and tends to be very slow, so it is a last resort for `lice-comb`.
 
 `lice-comb` also wraps these fundamental primitive operations in a series of convenience functions that support license detection within files, directories, ZIP archives, Maven GAVs and [`pom.xml` files](https://maven.apache.org/pom.html), and [tools.deps](https://clojure.org/guides/deps_and_cli) and [Leiningen](https://leiningen.org/) style dependencies (Clojure data structures).  These convenience functions all ultimately boil down to one or more of the 3 fundamental operations however (license name matching, license URI matching, or license text matching).
 
