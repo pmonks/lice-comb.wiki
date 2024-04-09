@@ -1,6 +1,6 @@
 ## Disclaimer
 
-**The author and contributors to `lice-comb` are not lawyers, and neither they nor `lice-comb` itself provides legal advice. This is nothing more than logic to assist in finding license information.**
+**The author and contributors to `lice-comb` are not lawyers, and neither they nor `lice-comb` itself provides legal advice. This is nothing more than logic to assist in finding license information.**  If you need a primer on the legal aspects of open source software, the author has found the [Blue Oak Council](https://blueoakcouncil.org/) to be a useful resource.
 
 ## Usage FAQs
 
@@ -63,6 +63,20 @@
 * [GitHub](https://github.com/readme/guides/open-source-licensing)
 * [FOSSA](https://fossa.com/blog/how-choose-right-open-source-license/)
 * ...and many others...
+
+With that said, the author of `lice-comb` is of the opinion that open source licenses can be crudely grouped into these categories:
+1. Permissive licenses that place minimal restrictions on usage (e.g. `Apache-2.0`, `MIT`, `BSD-3-Clause`, `CC0`, `Unlicense`, etc.)
+2. Weak copyleft licenses that place restrictions on use of the project, but without "infecting" other code that is not part of the project (e.g. `MPL-2.0`, `EPL-2.0`, `LGPL-3.0`, etc.)
+3. Strong copyleft licenses that place restrictions on use of the project AND any code that happens to "link" with the project (e.g. `GPL-3.0`)
+4. Network copyleft licenses that place restrictions on use of the project AND any code that might be co-hosted with the project as part of a network accessible service (e.g. `AGPL-3.0`, `EUPL-1.2`)
+
+Picking a license is first and foremost a choice of picking one of these categories, and for each one the author likes these specific license choices:
+1. Permissive license: `Apache-2.0` - widely adopted, has better patent protections than other popular licenses in this category (e.g. `MIT`), and is [compatible with downstream `GPL-3.0` licensed code](https://www.gnu.org/licenses/license-list.en.html#GPLCompatibleLicenses)
+2. Weak copyleft license: `MPL-2.0` - widely adopted, compatible with downstream [`Apache-2.0`](https://www.apache.org/legal/resolved.html#category-b) and [`GPL-3.0`](https://www.gnu.org/licenses/license-list.en.html#GPLCompatibleLicenses) licensed code (unlike other popular licenses in this category e.g. [`EPL-2.0`](https://www.gnu.org/licenses/license-list.en.html#GPLIncompatibleLicenses))
+3. Strong copyleft license: `GPL-3.0` - widely adopted, not many alternatives 
+4. Network copyleft license: `AGPL-3.0` - widely adopted, not many alternatives
+
+The author of `lice-comb` also **strongly** discourages anyone from "placing their code in the public domain".  This is a nebulous legal concept that varies from non-existent (e.g. in Germany) to vague (e.g. in the United States).  If you want to do this, please choose a "Public Domain like" license instead (`Unlicense`, `CC0`, etc.).
 
 **Q.** How should I configure my Clojure project to make it easy for `lice-comb` (and other tools) to correctly detect my project's license(s)?  
 **A.** There are several things you should do:
