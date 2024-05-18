@@ -4,7 +4,7 @@
 
 ## Usage FAQs
 
-**Q.** `lice-comb` is not detecting a license for something that I know has a license. What should I do?  
+**Q.** `lice-comb` is not detecting a license for something that I know has a license, or is getting the license wrong. What should I do?  
 **A.** **[Please raise an issue here!](https://github.com/pmonks/lice-comb/issues/new?assignees=pmonks&labels=unknown+licenses&template=Unknown_licenses.md)**
 
 **Q.** How comprehensive and reliable is the license detection logic?  
@@ -25,6 +25,7 @@
 **License URIs** are matched via a 2 step process:
 1. Checking whether the URI is contained in the [SPDX License List](https://spdx.org/licenses/) or [SPDX Exception List](https://spdx.org/licenses/exceptions-index.html)
 2. Attempting to retrieve the plain text content of the URI, and if successful performing license text matching on it
+   1. Note that if the URL references an HTML resource, `lice-comb` will convert the returned HTML to plain text and then perform license text matching on that
 
 **License texts** are matched using the [SPDX Matching Guidelines](https://spdx.github.io/spdx-spec/v2.3/license-matching-guidelines-and-templates/), specifically as implemented by the [Spdx-Java-Library](https://github.com/spdx/Spdx-Java-Library).  Note that this form of matching is computationally expensive, and tends to be slow, so it is a last resort for `lice-comb`.
 
