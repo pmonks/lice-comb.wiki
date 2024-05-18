@@ -18,7 +18,7 @@
 3. A license text
 
 **License names** are matched via a 3 step process:
-1. Checking whether the name is an [SPDX license expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/)
+1. Checking whether the name is an [SPDX license expression](https://spdx.github.io/spdx-spec/v3.0/annexes/SPDX-license-expressions/)
 2. Checking whether the name is a URI, and if so performing license URI matching on it
 3. Attempting to construct an SPDX license expression by parsing the name (this is where most of the "secret sauce" of `lice-comb` is)
 
@@ -81,7 +81,7 @@ The author of `lice-comb` also **strongly** discourages anyone from "placing the
 
 **Q.** How should I configure my Clojure project to make it easy for `lice-comb` (and other tools) to correctly detect my project's license(s)?  
 **A.** There are several things you should do:
-1. If you're deploying your project (e.g. to a Maven artifact repository - Clojars, Maven Central, etc.), ensure your `pom.xml` file includes a _single_ `<licenses><license><name>` element and place an [SPDX License Expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/) in that element that describes your chosen license(s).  Note that Maven Central has long required licensing information in POMs published to it, and [Clojars recently adopted this change too](https://github.com/clojars/clojars-web/issues/873).
+1. If you're deploying your project (e.g. to a Maven artifact repository - Clojars, Maven Central, etc.), ensure your `pom.xml` file includes a _single_ `<licenses><license><name>` element and place an [SPDX License Expression](https://spdx.github.io/spdx-spec/v3.0/annexes/SPDX-license-expressions/) in that element that describes your chosen license(s).  Note that Maven Central has long required licensing information in POMs published to it, and [Clojars recently adopted this change too](https://github.com/clojars/clojars-web/issues/873).
 2. If you wish to include a `<licenses><license><url>` element in your POM (which is completely optional), have it point to the LICENSE file in your source repository (see next point).
 3. Include a _plain text_ `LICENSE` file in the root of your source repository, containing the official, unedited (except where required by the license) license text of your chosen license.  If you've chosen multiple licenses, concatenate those texts, and delimit them with whitespace and a phrase such as or "OR, AT YOUR DISCRETION", or "AND ALSO".
 4. Include the standard license headers for your license(s) as a block comment in the top of every source file.  The forensic tools mentioned above usually scan source-code in addition to deployed artifacts.
