@@ -77,7 +77,7 @@ Picking a license is first and foremost a choice of picking one of these categor
 3. **Strong copyleft license: `GPL-3.0`** - widely adopted, not many alternatives 
 4. **Network copyleft license: `AGPL-3.0`** - widely adopted, not many alternatives
 
-The author of `lice-comb` also **strongly** discourages anyone from "placing their code in the public domain".  This is a nebulous legal concept that varies from non-existent (e.g. in continental Europe) to vague (e.g. in the United States).  If you want to achieve the equivalent of placing your code in the public domain, please choose a "public domain equivalent" permissive license instead (e.g. `CC0`, `Unlicense`, `MIT-0` etc.), or better yet license your code with `Apache-2.0` thereby protecting downstream users from patent trolls (something `CC0`, `Unlicense`, `MIT-0` etc. don't do).
+The author of `lice-comb` also **strongly** discourages anyone from "placing their code in the public domain".  This is a nebulous legal concept that varies from non-existent (e.g. in continental Europe) to vague (e.g. in the United States).  If you want to achieve the equivalent of placing your code in the public domain, please choose a "public domain equivalent" permissive license instead (e.g. `0BSD`, `CC0`, `Unlicense`, `MIT-0` etc.), or better yet license your code with `Apache-2.0` thereby protecting downstream users from patent trolls (something `0BSD`, `CC0`, `Unlicense`, `MIT-0` etc. don't do).
 
 **Q.** How should I configure my Clojure project to make it easy for `lice-comb` (and other tools) to correctly detect my project's license(s)?  
 **A.** There are several things you should do:
