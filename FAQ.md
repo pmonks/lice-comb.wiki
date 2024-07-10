@@ -62,7 +62,7 @@
 * [The EU's JLA](https://joinup.ec.europa.eu/collection/eupl/solution/joinup-licensing-assistant/jla-find-and-compare-software-licenses)
 * [The FSF](https://www.gnu.org/licenses/license-recommendations.html)
 * [GitHub](https://github.com/readme/guides/open-source-licensing)
-* [FOSSA](https://fossa.com/blog/how-choose-right-open-source-license/)
+* [fossa](https://fossa.com/blog/how-choose-right-open-source-license/)
 * ...and many others...
 
 With that said, the author of `lice-comb` is of the opinion that open source licenses can be crudely grouped into these categories:
